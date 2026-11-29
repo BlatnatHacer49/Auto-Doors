@@ -8,15 +8,15 @@ return function(context)
     local Close = context.Close
     local DetectionPage = context.DetectionPage
     local EntityHighlightsModule = context.EntityHighlightsModule
-    local ModuleCheckbox = context.ModuleCheckbox
+    local EntityHighlightsCheckbox = context.EntityHighlightsCheckbox
     local EntityListModule = context.EntityListModule
-    local Arrow = context.Arrow
-    local Dropdown = context.Dropdown
-    local DropdownClip = context.DropdownClip
-    local Dropdown_2 = context.Dropdown_2
-    local DropdownClip_2 = context.DropdownClip_2
+    local EntityArrow = context.EntityArrow
+    local EntityDropdown = context.EntityDropdown
+    local EntityDropdownClip = context.EntityDropdownClip
+    local NameTagDropdown = context.NameTagDropdown
+    local NameTagDropdownClip = context.NameTagDropdownClip
     local NameTagModule = context.NameTagModule
-    local Arrow_2 = context.Arrow_2
+    local NameTagArrow = context.NameTagArrow
     local AutomationPage = context.AutomationPage
     local Detection = context.Detection
     local Automation = context.Automation
@@ -130,12 +130,12 @@ return function(context)
         end
     end
 
-    local OutlineChanged = Instance.new("BindableEvent")
+    local EntityHighlightsChanged = Instance.new("BindableEvent")
     local UnloadRequested = Instance.new("BindableEvent")
     local EntityEnabledChanged = Instance.new("BindableEvent")
     local NameTagModeChanged = Instance.new("BindableEvent")
 
-    local setOutlineEnabled = bindToggle(ModuleCheckbox, true, OutlineChanged)
+    local setEntityHighlightsEnabled = bindToggle(EntityHighlightsCheckbox, true, EntityHighlightsChanged)
     local setFullbrightEnabled = bindToggle(
         ExtraControls.FullbrightCheckbox,
         ExtraControls.FullbrightEnabled,
@@ -144,21 +144,21 @@ return function(context)
         "FullbrightEnabled",
         "FullbrightHovering"
     )
-    local setItemOutlinesEnabled = bindToggle(
-        ExtraControls.ItemOutlinesCheckbox,
-        ExtraControls.ItemOutlinesEnabled,
-        ExtraControls.ItemOutlineChanged,
+    local setItemHighlightsEnabled = bindToggle(
+        ExtraControls.ItemHighlightsCheckbox,
+        ExtraControls.ItemHighlightsEnabled,
+        ExtraControls.ItemHighlightsChanged,
         ExtraControls,
-        "ItemOutlinesEnabled",
-        "ItemOutlinesHovering"
+        "ItemHighlightsEnabled",
+        "ItemHighlightsHovering"
     )
-    local setObjectiveOutlinesEnabled = bindToggle(
-        ExtraControls.ObjectiveOutlinesCheckbox,
-        ExtraControls.ObjectiveOutlinesEnabled,
-        ExtraControls.ObjectiveOutlineChanged,
+    local setObjectiveHighlightsEnabled = bindToggle(
+        ExtraControls.ObjectiveHighlightsCheckbox,
+        ExtraControls.ObjectiveHighlightsEnabled,
+        ExtraControls.ObjectiveHighlightsChanged,
         ExtraControls,
-        "ObjectiveOutlinesEnabled",
-        "ObjectiveOutlinesHovering"
+        "ObjectiveHighlightsEnabled",
+        "ObjectiveHighlightsHovering"
     )
     local setAntiAFKEnabled = bindToggle(
         ExtraControls.AntiAFKCheckbox,
@@ -170,8 +170,8 @@ return function(context)
     )
 
     ExtraControls.SetFullbrightEnabled = setFullbrightEnabled
-    ExtraControls.SetItemOutlinesEnabled = setItemOutlinesEnabled
-    ExtraControls.SetObjectiveOutlinesEnabled = setObjectiveOutlinesEnabled
+    ExtraControls.SetItemHighlightsEnabled = setItemHighlightsEnabled
+    ExtraControls.SetObjectiveHighlightsEnabled = setObjectiveHighlightsEnabled
     ExtraControls.SetAntiAFKEnabled = setAntiAFKEnabled
 
     local function bindButtonHover(button, baseColor, hoverColor)
@@ -354,21 +354,21 @@ return function(context)
         Objectives = false,
     }
 
-    DropdownClip_2.ZIndex = DropdownClip.ZIndex
-    Dropdown_2.ZIndex = Dropdown.ZIndex
+    NameTagDropdownClip.ZIndex = EntityDropdownClip.ZIndex
+    NameTagDropdown.ZIndex = EntityDropdown.ZIndex
 
     local dropdownControls = {
         EntityList = {
             module = EntityListModule,
-            arrow = Arrow,
-            dropdown = Dropdown,
-            clip = DropdownClip,
+            arrow = EntityArrow,
+            dropdown = EntityDropdown,
+            clip = EntityDropdownClip,
         },
         NameTags = {
             module = NameTagModule,
-            arrow = Arrow_2,
-            dropdown = Dropdown_2,
-            clip = DropdownClip_2,
+            arrow = NameTagArrow,
+            dropdown = NameTagDropdown,
+            clip = NameTagDropdownClip,
         },
         Items = {
             module = ExtraControls.ItemListModule,
@@ -396,7 +396,7 @@ return function(context)
         control.basePosition = control.module.Position
     end
 
-    local function basePositionY(position)
+    local function getBasePositionY(position)
         return position.Y.Offset + position.Y.Scale * DetectionPage.AbsoluteSize.Y
     end
 
@@ -406,10 +406,10 @@ return function(context)
             return 0
         end
 
-        local objectBaseY = basePositionY(basePosition)
+        local objectBaseY = getBasePositionY(basePosition)
         local verticalShift = 0
         for _, control in pairs(dropdownControls) do
-            local moduleBottom = basePositionY(control.basePosition)
+            local moduleBottom = getBasePositionY(control.basePosition)
                 + control.module.Size.Y.Offset
                 + control.module.Size.Y.Scale * DetectionPage.AbsoluteSize.Y
             if objectBaseY >= moduleBottom then
@@ -432,7 +432,7 @@ return function(context)
                     basePosition.Y.Offset + verticalShift
                 )
 
-                local objectBottom = basePositionY(basePosition)
+                local objectBottom = getBasePositionY(basePosition)
                     + verticalShift
                     + guiObject.Size.Y.Offset
                     + guiObject.Size.Y.Scale * DetectionPage.AbsoluteSize.Y
@@ -442,7 +442,7 @@ return function(context)
 
         for _, control in pairs(dropdownControls) do
             local moduleShift = getPageObjectShift(control.module)
-            local dropdownBottom = basePositionY(control.basePosition)
+            local dropdownBottom = getBasePositionY(control.basePosition)
                 + moduleShift
                 + control.module.Size.Y.Offset
                 + control.clip.Size.Y.Offset
@@ -461,7 +461,7 @@ return function(context)
                 dropdownTweenActive = true
 
                 local moduleShift = getPageObjectShift(control.module)
-                local moduleTop = basePositionY(control.basePosition) + moduleShift
+                local moduleTop = getBasePositionY(control.basePosition) + moduleShift
                 local moduleHeight = control.module.AbsoluteSize.Y
                 local dropdownBottom = moduleTop
                     + control.clip.Position.Y.Offset
@@ -503,7 +503,7 @@ return function(context)
         end
     end
 
-    local function contentHeight(control)
+    local function getDropdownContentHeight(control)
         local measuredHeight = control.layout.AbsoluteContentSize.Y
         if measuredHeight > 0 then
             return measuredHeight + 4
@@ -524,7 +524,7 @@ return function(context)
     end
 
     local function updateDropdownSize(control)
-        local totalHeight = contentHeight(control)
+        local totalHeight = getDropdownContentHeight(control)
         local visibleHeight = math.min(totalHeight, dropdownMaximumHeight)
         local width = control.dropdown.Size.X.Offset
         control.dropdown.CanvasSize = UDim2.new(0, 0, 0, totalHeight)
@@ -715,43 +715,43 @@ return function(context)
         renderRow()
     end
 
-    local entityEnabledState = type(enabledEntities) == "table" and enabledEntities or {}
+    local entityEnabledSettings = type(enabledEntities) == "table" and enabledEntities or {}
     for _, definition in ipairs(entityDefinitions) do
         local name = tostring(definition.name)
-        if entityEnabledState[name] == nil then
-            entityEnabledState[name] = true
+        if entityEnabledSettings[name] == nil then
+            entityEnabledSettings[name] = true
         end
     end
-    if entityEnabledState.__Portrait == nil then
-        entityEnabledState.__Portrait = true
+    if entityEnabledSettings.__Portrait == nil then
+        entityEnabledSettings.__Portrait = true
     end
 
-    local itemEnabledState = type(enabledItems) == "table" and enabledItems or {}
+    local itemEnabledSettings = type(enabledItems) == "table" and enabledItems or {}
     for _, definition in ipairs(itemDefinitions) do
         local name = tostring(definition.name)
-        if itemEnabledState[name] == nil then
-            itemEnabledState[name] = true
+        if itemEnabledSettings[name] == nil then
+            itemEnabledSettings[name] = true
         end
     end
 
-    local objectiveEnabledState = type(enabledObjectives) == "table" and enabledObjectives or {}
+    local objectiveEnabledSettings = type(enabledObjectives) == "table" and enabledObjectives or {}
     for _, definition in ipairs(objectiveDefinitions) do
         local name = tostring(definition.name)
-        if objectiveEnabledState[name] == nil then
-            objectiveEnabledState[name] = true
+        if objectiveEnabledSettings[name] == nil then
+            objectiveEnabledSettings[name] = true
         end
     end
 
     for order, definition in ipairs(entityDefinitions) do
-        createOptionRow("Entity", definition, order, dropdownControls.EntityList, entityEnabledState, EntityEnabledChanged)
+        createOptionRow("Entity", definition, order, dropdownControls.EntityList, entityEnabledSettings, EntityEnabledChanged)
     end
 
     for order, definition in ipairs(itemDefinitions) do
-        createOptionRow("Item", definition, order, dropdownControls.Items, itemEnabledState, ExtraControls.ItemEnabledChanged)
+        createOptionRow("Item", definition, order, dropdownControls.Items, itemEnabledSettings, ExtraControls.ItemEnabledChanged)
     end
 
     for order, definition in ipairs(objectiveDefinitions) do
-        createOptionRow("Objective", definition, order, dropdownControls.Objectives, objectiveEnabledState, ExtraControls.ObjectiveEnabledChanged)
+        createOptionRow("Objective", definition, order, dropdownControls.Objectives, objectiveEnabledSettings, ExtraControls.ObjectiveEnabledChanged)
     end
 
     local validNameTagModes = {
@@ -918,20 +918,20 @@ return function(context)
     local guiReferences = {
         ScreenGui = AutoDoors,
         Notifications = Notifications,
-        OutlineChanged = OutlineChanged,
+        EntityHighlightsChanged = EntityHighlightsChanged,
         EntityEnabledChanged = EntityEnabledChanged,
         ItemEnabledChanged = ExtraControls.ItemEnabledChanged,
-        ItemOutlineChanged = ExtraControls.ItemOutlineChanged,
+        ItemHighlightsChanged = ExtraControls.ItemHighlightsChanged,
         ObjectiveEnabledChanged = ExtraControls.ObjectiveEnabledChanged,
-        ObjectiveOutlineChanged = ExtraControls.ObjectiveOutlineChanged,
+        ObjectiveHighlightsChanged = ExtraControls.ObjectiveHighlightsChanged,
         NameTagModeChanged = NameTagModeChanged,
         FullbrightChanged = ExtraControls.FullbrightChanged,
         AntiAFKChanged = ExtraControls.AntiAFKChanged,
         UnloadRequested = UnloadRequested,
-        SetOutlineEnabled = setOutlineEnabled,
+        SetEntityHighlightsEnabled = setEntityHighlightsEnabled,
         SetFullbrightEnabled = setFullbrightEnabled,
-        SetItemOutlinesEnabled = setItemOutlinesEnabled,
-        SetObjectiveOutlinesEnabled = setObjectiveOutlinesEnabled,
+        SetItemHighlightsEnabled = setItemHighlightsEnabled,
+        SetObjectiveHighlightsEnabled = setObjectiveHighlightsEnabled,
         SetAntiAFKEnabled = setAntiAFKEnabled,
         CloseScriptNow = closeScriptNow,
         WaitForFonts = function()
