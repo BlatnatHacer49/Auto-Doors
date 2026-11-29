@@ -7,7 +7,6 @@ return function(context)
     local Minimize = context.Minimize
     local Close = context.Close
     local DetectionPage = context.DetectionPage
-    local EntityHighlightsModule = context.EntityHighlightsModule
     local EntityHighlightsCheckbox = context.EntityHighlightsCheckbox
     local EntityListModule = context.EntityListModule
     local EntityArrow = context.EntityArrow
