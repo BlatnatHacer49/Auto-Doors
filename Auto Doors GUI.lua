@@ -1,4 +1,17 @@
-local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, initialFullbrightEnabled, itemDefinitions, enabledItems, initialItemHighlightsEnabled, initialAntiAFKEnabled, objectiveDefinitions, enabledObjectives, initialObjectiveHighlightsEnabled)
+local function buildGUI(config)
+    config = type(config) == "table" and config or {}
+    local entityDefinitions = config.EntityDefinitions
+    local enabledEntities = config.EnabledEntities
+    local initialEntityHighlightsEnabled = config.EntityHighlightsEnabled ~= false
+    local initialNameTagMode = config.NameTagMode
+    local initialFullbrightEnabled = config.FullbrightEnabled
+    local itemDefinitions = config.ItemDefinitions
+    local enabledItems = config.EnabledItems
+    local initialItemHighlightsEnabled = config.ItemHighlightsEnabled
+    local initialAntiAFKEnabled = config.AntiAFKEnabled
+    local objectiveDefinitions = config.ObjectiveDefinitions
+    local enabledObjectives = config.EnabledObjectives
+    local initialObjectiveHighlightsEnabled = config.ObjectiveHighlightsEnabled
     local standaloneEntities = {
         {name = "Test1", display = "Test 1"},
         {name = "Test2", display = "Test 2"},
@@ -144,33 +157,26 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
         if previousGui then previousGui:Destroy() end
     end
 
-    local function addCorner(parent, radius)
+    local UI = {}
+
+    UI.addCorner = function(parent, radius, bottomOnly)
         local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(0, radius)
+        if bottomOnly then
+            corner.TopLeftRadius = UDim.new(0, 0)
+            corner.TopRightRadius = UDim.new(0, 0)
+            corner.BottomLeftRadius = UDim.new(0, radius)
+            corner.BottomRightRadius = UDim.new(0, radius)
+        elseif radius ~= nil then
+            corner.CornerRadius = UDim.new(0, radius)
+        end
         corner.Parent = parent
         return corner
     end
 
-    local function addBottomCorner(parent, radius)
-        local corner = Instance.new("UICorner")
-        corner.TopLeftRadius = UDim.new(0, 0)
-        corner.TopRightRadius = UDim.new(0, 0)
-        corner.BottomLeftRadius = UDim.new(0, radius)
-        corner.BottomRightRadius = UDim.new(0, radius)
-        corner.Parent = parent
-        return corner
-    end
-
-    local function addDefaultCorner(parent)
-        local corner = Instance.new("UICorner")
-        corner.Parent = parent
-        return corner
-    end
-
-    local function addStroke(parent, color, thickness)
+    UI.addStroke = function(parent, color, thickness)
         local stroke = Instance.new("UIStroke")
-        stroke.Color = color
-        stroke.Thickness = thickness
+        stroke.Color = color or C.UIStroke1
+        stroke.Thickness = thickness or 1
         stroke.Parent = parent
         return stroke
     end
@@ -190,8 +196,8 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     MainWindow.Position = UDim2.new(0, 350, 0, 1)
     MainWindow.Size = UDim2.new(0, 430, 0, 600)
     MainWindow.ZIndex = 0
-    addCorner(MainWindow, 10)
-    addStroke(MainWindow, C.UIStroke1, 1)
+    UI.addCorner(MainWindow, 10)
+    UI.addStroke(MainWindow, C.UIStroke1, 1)
 
     Header.Name = "Header"
     Header.Parent = MainWindow
@@ -199,7 +205,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     Header.BorderSizePixel = 0
     Header.Size = UDim2.new(0, 430, 0, 60)
     Header.ZIndex = 1
-    addDefaultCorner(Header)
+    UI.addCorner(Header)
 
     TitleLine.Name = "TitleLine"
     TitleLine.Parent = Header
@@ -209,7 +215,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     TitleLine.Position = UDim2.new(0, 0, 0, 8)
     TitleLine.Size = UDim2.new(0, 4, 0, 48)
     TitleLine.ZIndex = 2
-    addCorner(TitleLine, 0)
+    UI.addCorner(TitleLine, 0)
 
     Title.Name = "Title"
     Title.Parent = Header
@@ -247,7 +253,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     Resize.Text = "▢"
     Resize.TextColor3 = C.White
     Resize.TextSize = 15
-    addDefaultCorner(Resize)
+    UI.addCorner(Resize)
 
     Minimize.Name = "Minimize"
     Minimize.Parent = Header
@@ -261,7 +267,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     Minimize.Text = "—"
     Minimize.TextColor3 = C.White
     Minimize.TextSize = 15
-    addDefaultCorner(Minimize)
+    UI.addCorner(Minimize)
 
     Close.Name = "Close"
     Close.Parent = Header
@@ -275,7 +281,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     Close.Text = "×"
     Close.TextColor3 = C.White
     Close.TextSize = 40
-    addDefaultCorner(Close)
+    UI.addCorner(Close)
 
     SelectedTab.Name = "SelectedTab"
     SelectedTab.Parent = MainWindow
@@ -318,19 +324,19 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
 
     EntityHighlightsCheckbox.Name = "EntityHighlightsCheckbox"
     EntityHighlightsCheckbox.Parent = EntityHighlightsModule
-    EntityHighlightsCheckbox.BackgroundColor3 = C.Red
+    EntityHighlightsCheckbox.BackgroundColor3 = initialEntityHighlightsEnabled and C.Red or C.Background
     EntityHighlightsCheckbox.BorderSizePixel = 0
     EntityHighlightsCheckbox.Position = UDim2.new(1, -38, 0.5, -13)
     EntityHighlightsCheckbox.ZIndex = 6
     EntityHighlightsCheckbox.Size = UDim2.new(0, 26, 0, 26)
     EntityHighlightsCheckbox.AutoButtonColor = false
     EntityHighlightsCheckbox.Font = Enum.Font.GothamMedium
-    EntityHighlightsCheckbox.Text = "✓"
+    EntityHighlightsCheckbox.Text = initialEntityHighlightsEnabled and "✓" or ""
     EntityHighlightsCheckbox.TextColor3 = C.White
     EntityHighlightsCheckbox.TextSize = 15
-    addDefaultCorner(EntityHighlightsCheckbox)
-    addDefaultCorner(EntityHighlightsModule)
-    addStroke(EntityHighlightsModule, C.UIStroke1, 1)
+    UI.addCorner(EntityHighlightsCheckbox)
+    UI.addCorner(EntityHighlightsModule)
+    UI.addStroke(EntityHighlightsModule, C.UIStroke1, 1)
 
     SectionEntityDetection.Name = "SectionEntity"
     SectionEntityDetection.Parent = DetectionPage
@@ -357,7 +363,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     EntityListModule.TextColor3 = C.White
     EntityListModule.TextSize = 15
     EntityListModule.TextXAlignment = Enum.TextXAlignment.Left
-    addDefaultCorner(EntityListModule)
+    UI.addCorner(EntityListModule)
 
     EntityArrow.Name = "Arrow"
     EntityArrow.Parent = EntityListModule
@@ -384,7 +390,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     EntityDropdownClip.Size = UDim2.new(0, 400, 0, 0)
     EntityDropdownClip.Visible = false
     EntityDropdownClip.ZIndex = 7
-    addBottomCorner(EntityDropdownClip, 8)
+    UI.addCorner(EntityDropdownClip, 8, true)
     EntityDropdown.Parent = EntityDropdownClip
     EntityDropdown.Active = true
     EntityDropdown.BackgroundColor3 = C.Surface
@@ -409,7 +415,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     NameTagModule.TextColor3 = C.White
     NameTagModule.TextSize = 15
     NameTagModule.TextXAlignment = Enum.TextXAlignment.Left
-    addDefaultCorner(NameTagModule)
+    UI.addCorner(NameTagModule)
 
     NameTagArrow.Name = "Arrow"
     NameTagArrow.Parent = NameTagModule
@@ -436,7 +442,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     NameTagDropdownClip.Size = UDim2.new(0, 400, 0, 0)
     NameTagDropdownClip.Visible = false
     NameTagDropdownClip.ZIndex = 7
-    addBottomCorner(NameTagDropdownClip, 8)
+    UI.addCorner(NameTagDropdownClip, 8, true)
     NameTagDropdown.Parent = NameTagDropdownClip
     NameTagDropdown.Active = true
     NameTagDropdown.BackgroundColor3 = C.Surface
@@ -472,7 +478,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ItemListModule.TextColor3 = C.White
     ExtraControls.ItemListModule.TextSize = 15
     ExtraControls.ItemListModule.TextXAlignment = Enum.TextXAlignment.Left
-    addDefaultCorner(ExtraControls.ItemListModule)
+    UI.addCorner(ExtraControls.ItemListModule)
 
     ExtraControls.ItemArrow.Name = "Arrow"
     ExtraControls.ItemArrow.Parent = ExtraControls.ItemListModule
@@ -499,7 +505,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ItemDropdownClip.Size = UDim2.new(0, 400, 0, 0)
     ExtraControls.ItemDropdownClip.Visible = false
     ExtraControls.ItemDropdownClip.ZIndex = 7
-    addBottomCorner(ExtraControls.ItemDropdownClip, 8)
+    UI.addCorner(ExtraControls.ItemDropdownClip, 8, true)
     ExtraControls.ItemDropdown.Parent = ExtraControls.ItemDropdownClip
     ExtraControls.ItemDropdown.Active = true
     ExtraControls.ItemDropdown.BackgroundColor3 = C.Surface
@@ -543,9 +549,9 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ItemHighlightsCheckbox.Text = "✓"
     ExtraControls.ItemHighlightsCheckbox.TextColor3 = C.White
     ExtraControls.ItemHighlightsCheckbox.TextSize = 15
-    addDefaultCorner(ExtraControls.ItemHighlightsCheckbox)
-    addDefaultCorner(ExtraControls.ItemHighlightsModule)
-    addStroke(ExtraControls.ItemHighlightsModule, C.UIStroke1, 1)
+    UI.addCorner(ExtraControls.ItemHighlightsCheckbox)
+    UI.addCorner(ExtraControls.ItemHighlightsModule)
+    UI.addStroke(ExtraControls.ItemHighlightsModule, C.UIStroke1, 1)
 
     ExtraControls.SectionObjectives.Name = "SectionObjectives"
     ExtraControls.SectionObjectives.Parent = DetectionPage
@@ -572,7 +578,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ObjectiveListModule.TextColor3 = C.White
     ExtraControls.ObjectiveListModule.TextSize = 15
     ExtraControls.ObjectiveListModule.TextXAlignment = Enum.TextXAlignment.Left
-    addDefaultCorner(ExtraControls.ObjectiveListModule)
+    UI.addCorner(ExtraControls.ObjectiveListModule)
 
     ExtraControls.ObjectiveArrow.Name = "Arrow"
     ExtraControls.ObjectiveArrow.Parent = ExtraControls.ObjectiveListModule
@@ -598,7 +604,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ObjectiveDropdownClip.Size = UDim2.new(0, 400, 0, 0)
     ExtraControls.ObjectiveDropdownClip.Visible = false
     ExtraControls.ObjectiveDropdownClip.ZIndex = 7
-    addBottomCorner(ExtraControls.ObjectiveDropdownClip, 8)
+    UI.addCorner(ExtraControls.ObjectiveDropdownClip, 8, true)
     ExtraControls.ObjectiveDropdown.Parent = ExtraControls.ObjectiveDropdownClip
     ExtraControls.ObjectiveDropdown.Active = true
     ExtraControls.ObjectiveDropdown.BackgroundColor3 = C.Surface
@@ -642,9 +648,9 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ObjectiveHighlightsCheckbox.Text = "✓"
     ExtraControls.ObjectiveHighlightsCheckbox.TextColor3 = C.White
     ExtraControls.ObjectiveHighlightsCheckbox.TextSize = 15
-    addDefaultCorner(ExtraControls.ObjectiveHighlightsCheckbox)
-    addDefaultCorner(ExtraControls.ObjectiveHighlightsModule)
-    addStroke(ExtraControls.ObjectiveHighlightsModule, C.UIStroke1, 1)
+    UI.addCorner(ExtraControls.ObjectiveHighlightsCheckbox)
+    UI.addCorner(ExtraControls.ObjectiveHighlightsModule)
+    UI.addStroke(ExtraControls.ObjectiveHighlightsModule, C.UIStroke1, 1)
 
     AutomationPage.Name = "AutomationPage"
     AutomationPage.Parent = SelectedTab
@@ -708,9 +714,9 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.FullbrightCheckbox.Text = "✓"
     ExtraControls.FullbrightCheckbox.TextColor3 = C.White
     ExtraControls.FullbrightCheckbox.TextSize = 15
-    addDefaultCorner(ExtraControls.FullbrightCheckbox)
-    addDefaultCorner(ExtraControls.FullbrightModule)
-    addStroke(ExtraControls.FullbrightModule, C.UIStroke1, 1)
+    UI.addCorner(ExtraControls.FullbrightCheckbox)
+    UI.addCorner(ExtraControls.FullbrightModule)
+    UI.addStroke(ExtraControls.FullbrightModule, C.UIStroke1, 1)
 
     ExtraControls.AntiAFKModule.Name = "AntiAFKModule"
     ExtraControls.AntiAFKModule.Parent = ExtraControls.MiscellaneousPage
@@ -742,9 +748,9 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.AntiAFKCheckbox.Text = "✓"
     ExtraControls.AntiAFKCheckbox.TextColor3 = C.White
     ExtraControls.AntiAFKCheckbox.TextSize = 15
-    addDefaultCorner(ExtraControls.AntiAFKCheckbox)
-    addDefaultCorner(ExtraControls.AntiAFKModule)
-    addStroke(ExtraControls.AntiAFKModule, C.UIStroke1, 1)
+    UI.addCorner(ExtraControls.AntiAFKCheckbox)
+    UI.addCorner(ExtraControls.AntiAFKModule)
+    UI.addStroke(ExtraControls.AntiAFKModule, C.UIStroke1, 1)
 
     ExtraControls.SectionMiscellaneous.Name = "SectionMiscellaneous"
     ExtraControls.SectionMiscellaneous.Parent = ExtraControls.MiscellaneousPage
@@ -777,7 +783,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     Detection.Text = "Detection"
     Detection.TextColor3 = C.White
     Detection.TextSize = 15
-    addDefaultCorner(Detection)
+    UI.addCorner(Detection)
 
     Automation.Name = "Automation"
     Automation.Parent = Tabs
@@ -792,7 +798,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     Automation.Text = "Automation"
     Automation.TextColor3 = C.White
     Automation.TextSize = 15
-    addDefaultCorner(Automation)
+    UI.addCorner(Automation)
 
     ExtraControls.MiscellaneousTab = Instance.new("TextButton")
     ExtraControls.MiscellaneousTab.Name = "Miscellaneous"
@@ -808,7 +814,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.MiscellaneousTab.Text = "Miscellaneous"
     ExtraControls.MiscellaneousTab.TextColor3 = C.White
     ExtraControls.MiscellaneousTab.TextSize = 15
-    addDefaultCorner(ExtraControls.MiscellaneousTab)
+    UI.addCorner(ExtraControls.MiscellaneousTab)
 
     Notifications.Name = "Notifications"
     Notifications.Parent = AutoDoors
@@ -830,8 +836,8 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     CloseConfirmation.Size = UDim2.new(0, 310, 0, 145)
     CloseConfirmation.Visible = false
     CloseConfirmation.ZIndex = 20
-    addStroke(CloseConfirmation, C.RedHover, 1)
-    addCorner(CloseConfirmation, 10)
+    UI.addStroke(CloseConfirmation, C.RedHover, 1)
+    UI.addCorner(CloseConfirmation, 10)
 
     ConfirmationText.Name = "ConfirmationText"
     ConfirmationText.Parent = CloseConfirmation
@@ -870,7 +876,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     Cancel.Text = "Cancel"
     Cancel.TextColor3 = C.White
     Cancel.TextSize = 15
-    addDefaultCorner(Cancel)
+    UI.addCorner(Cancel)
 
     CloseScript.Name = "CloseScript"
     CloseScript.Parent = CloseConfirmation
@@ -884,7 +890,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     CloseScript.Text = "Close Script"
     CloseScript.TextColor3 = C.White
     CloseScript.TextSize = 15
-    addDefaultCorner(CloseScript)
+    UI.addCorner(CloseScript)
 
     local initializeGUIBehavior
 
@@ -944,11 +950,11 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
         Cancel = Cancel,
         CloseScript = CloseScript,
         ExtraControls = ExtraControls,
-        addCorner = addCorner,
-        addStroke = addStroke,
+        UI = UI,
         entityDefinitions = entityDefinitions,
         enabledEntities = enabledEntities,
         initialNameTagMode = initialNameTagMode,
+        initialEntityHighlightsEnabled = initialEntityHighlightsEnabled,
         itemDefinitions = itemDefinitions,
         enabledItems = enabledItems,
         objectiveDefinitions = objectiveDefinitions,
@@ -962,22 +968,5 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     })
 end
 
-local mainEntityDefinitions, mainEnabledEntities, mainNameTagMode, mainFullbrightEnabled,
-    mainItemDefinitions, mainEnabledItems, mainItemHighlightsEnabled, mainAntiAFKEnabled,
-    mainObjectiveDefinitions, mainEnabledObjectives, mainObjectiveHighlightsEnabled = ...
-if mainEntityDefinitions ~= nil then
-    return buildGUI(
-        mainEntityDefinitions,
-        mainEnabledEntities,
-        mainNameTagMode,
-        mainFullbrightEnabled,
-        mainItemDefinitions,
-        mainEnabledItems,
-        mainItemHighlightsEnabled,
-        mainAntiAFKEnabled,
-        mainObjectiveDefinitions,
-        mainEnabledObjectives,
-        mainObjectiveHighlightsEnabled
-    )
-end
-return buildGUI()
+local config = ...
+return buildGUI(config)
