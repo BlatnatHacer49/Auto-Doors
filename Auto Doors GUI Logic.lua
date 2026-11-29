@@ -1,5 +1,6 @@
 return function(context)
     local C = context.C
+    local UI = context.UI
     local AutoDoors = context.AutoDoors
     local MainWindow = context.MainWindow
     local Header = context.Header
@@ -27,6 +28,7 @@ return function(context)
     local entityDefinitions = context.entityDefinitions
     local enabledEntities = context.enabledEntities
     local initialNameTagMode = context.initialNameTagMode
+    local initialEntityHighlightsEnabled = context.initialEntityHighlightsEnabled
     local itemDefinitions = context.itemDefinitions
     local enabledItems = context.enabledItems
     local objectiveDefinitions = context.objectiveDefinitions
@@ -134,7 +136,7 @@ return function(context)
     local EntityEnabledChanged = Instance.new("BindableEvent")
     local NameTagModeChanged = Instance.new("BindableEvent")
 
-    local setEntityHighlightsEnabled = bindToggle(EntityHighlightsCheckbox, true, EntityHighlightsChanged)
+    local setEntityHighlightsEnabled = bindToggle(EntityHighlightsCheckbox, initialEntityHighlightsEnabled, EntityHighlightsChanged)
     local setFullbrightEnabled = bindToggle(
         ExtraControls.FullbrightCheckbox,
         ExtraControls.FullbrightEnabled,
@@ -625,9 +627,7 @@ return function(context)
         row.ZIndex = control.dropdown.ZIndex + 1
         row.Parent = control.dropdown
 
-        local rowCorner = Instance.new("UICorner")
-        rowCorner.CornerRadius = UDim.new(0, 5)
-        rowCorner.Parent = row
+        UI.addCorner(row, 5)
 
         local nameLabel = Instance.new("TextLabel")
         nameLabel.Name = kind .. "Name"
@@ -656,9 +656,7 @@ return function(context)
         checkbox.ZIndex = control.dropdown.ZIndex + 2
         checkbox.Parent = row
 
-        local checkboxCorner = Instance.new("UICorner")
-        checkboxCorner.CornerRadius = UDim.new(0, 6)
-        checkboxCorner.Parent = checkbox
+        UI.addCorner(checkbox, 6)
 
         local selectButton = Instance.new("TextButton")
         selectButton.Name = kind .. "Select"
@@ -791,9 +789,7 @@ return function(context)
         option.TextXAlignment = Enum.TextXAlignment.Left
         option.ZIndex = dropdownControls.NameTags.dropdown.ZIndex + 1
         option.Parent = dropdownControls.NameTags.dropdown
-        local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(0, 5)
-        corner.Parent = option
+        UI.addCorner(option, 5)
         bindButtonHover(option)
         connect(option.MouseButton1Click, function()
             setNameTagMode(currentMode, true)
@@ -916,6 +912,7 @@ return function(context)
 
     local guiReferences = {
         ScreenGui = AutoDoors,
+        UI = UI,
         Notifications = Notifications,
         EntityHighlightsChanged = EntityHighlightsChanged,
         EntityEnabledChanged = EntityEnabledChanged,
