@@ -1,4 +1,4 @@
-local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, initialFullbrightEnabled, itemDefinitions, enabledItems, initialItemOutlinesEnabled, initialAntiAFKEnabled, objectiveDefinitions, enabledObjectives, initialObjectiveOutlinesEnabled)
+local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, initialFullbrightEnabled, itemDefinitions, enabledItems, initialItemHighlightsEnabled, initialAntiAFKEnabled, objectiveDefinitions, enabledObjectives, initialObjectiveHighlightsEnabled)
     local standaloneEntities = {
         {name = "Test1", display = "Test 1"},
         {name = "Test2", display = "Test 2"},
@@ -53,15 +53,15 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     local SelectedTab = Instance.new("Frame")
     local DetectionPage = Instance.new("ScrollingFrame")
     local EntityHighlightsModule = Instance.new("Frame")
-    local ModuleText = Instance.new("TextLabel")
-    local ModuleCheckbox = Instance.new("TextButton")
+    local EntityHighlightsText = Instance.new("TextLabel")
+    local EntityHighlightsCheckbox = Instance.new("TextButton")
     local SectionEntityDetection = Instance.new("TextLabel")
     local EntityListModule = Instance.new("TextButton")
-    local Arrow = Instance.new("TextLabel")
-    local Dropdown = Instance.new("ScrollingFrame")
+    local EntityArrow = Instance.new("TextLabel")
+    local EntityDropdown = Instance.new("ScrollingFrame")
     local NameTagModule = Instance.new("TextButton")
-    local Arrow_2 = Instance.new("TextLabel")
-    local Dropdown_2 = Instance.new("ScrollingFrame")
+    local NameTagArrow = Instance.new("TextLabel")
+    local NameTagDropdown = Instance.new("ScrollingFrame")
     local AutomationPage = Instance.new("ScrollingFrame")
     local SectionAutomation = Instance.new("TextLabel")
     local Tabs = Instance.new("Frame")
@@ -85,24 +85,24 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
         ItemListModule = Instance.new("TextButton"),
         ItemArrow = Instance.new("TextLabel"),
         ItemDropdown = Instance.new("ScrollingFrame"),
-        ItemOutlinesModule = Instance.new("Frame"),
-        ItemOutlinesText = Instance.new("TextLabel"),
-        ItemOutlinesCheckbox = Instance.new("TextButton"),
-        ItemOutlineChanged = Instance.new("BindableEvent"),
-        ItemOutlinesEnabled = initialItemOutlinesEnabled ~= false,
-        ItemOutlinesHovering = false,
+        ItemHighlightsModule = Instance.new("Frame"),
+        ItemHighlightsText = Instance.new("TextLabel"),
+        ItemHighlightsCheckbox = Instance.new("TextButton"),
+        ItemHighlightsChanged = Instance.new("BindableEvent"),
+        ItemHighlightsEnabled = initialItemHighlightsEnabled ~= false,
+        ItemHighlightsHovering = false,
         ItemEnabledChanged = Instance.new("BindableEvent"),
         SectionObjectives = Instance.new("TextLabel"),
         ObjectiveListModule = Instance.new("TextButton"),
         ObjectiveArrow = Instance.new("TextLabel"),
         ObjectiveDropdown = Instance.new("ScrollingFrame"),
         ObjectiveDropdownClip = Instance.new("Frame"),
-        ObjectiveOutlinesModule = Instance.new("Frame"),
-        ObjectiveOutlinesText = Instance.new("TextLabel"),
-        ObjectiveOutlinesCheckbox = Instance.new("TextButton"),
-        ObjectiveOutlineChanged = Instance.new("BindableEvent"),
-        ObjectiveOutlinesEnabled = initialObjectiveOutlinesEnabled ~= false,
-        ObjectiveOutlinesHovering = false,
+        ObjectiveHighlightsModule = Instance.new("Frame"),
+        ObjectiveHighlightsText = Instance.new("TextLabel"),
+        ObjectiveHighlightsCheckbox = Instance.new("TextButton"),
+        ObjectiveHighlightsChanged = Instance.new("BindableEvent"),
+        ObjectiveHighlightsEnabled = initialObjectiveHighlightsEnabled ~= false,
+        ObjectiveHighlightsHovering = false,
         ObjectiveEnabledChanged = Instance.new("BindableEvent"),
         FullbrightChanged = Instance.new("BindableEvent"),
         FullbrightEnabled = initialFullbrightEnabled == true,
@@ -137,7 +137,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     local fontsReadyEvent = Instance.new("BindableEvent")
     local LocalPlayer = game:GetService("Players").LocalPlayer
     local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
-    local GUIParent = RunService:IsStudio() and PlayerGui or CoreGui
+    local guiParent = RunService:IsStudio() and PlayerGui or CoreGui
 
     for _, root in ipairs({CoreGui, PlayerGui}) do
         local previousGui = root:FindFirstChild("AutoDoors")
@@ -177,7 +177,7 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
 
     AutoDoors.Name = "AutoDoors"
     AutoDoors.Enabled = false
-    AutoDoors.Parent = GUIParent
+    AutoDoors.Parent = guiParent
     AutoDoors.ZIndexBehavior = Enum.ZIndexBehavior.Global
     AutoDoors.DisplayOrder = 9999
     AutoDoors.ResetOnSpawn = false
@@ -304,31 +304,31 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     EntityHighlightsModule.ZIndex = 5
     EntityHighlightsModule.Size = UDim2.new(0, 398, 0, 50)
 
-    ModuleText.Name = "EntityHighlightsText"
-    ModuleText.Parent = EntityHighlightsModule
-    ModuleText.BackgroundTransparency = 1
-    ModuleText.Position = UDim2.new(0, 12, 0, 0)
-    ModuleText.ZIndex = 6
-    ModuleText.Size = UDim2.new(1, -70, 1, 0)
-    ModuleText.Font = Enum.Font.GothamMedium
-    ModuleText.Text = "Entity Highlights"
-    ModuleText.TextColor3 = C.White
-    ModuleText.TextSize = 15
-    ModuleText.TextXAlignment = Enum.TextXAlignment.Left
+    EntityHighlightsText.Name = "EntityHighlightsText"
+    EntityHighlightsText.Parent = EntityHighlightsModule
+    EntityHighlightsText.BackgroundTransparency = 1
+    EntityHighlightsText.Position = UDim2.new(0, 12, 0, 0)
+    EntityHighlightsText.ZIndex = 6
+    EntityHighlightsText.Size = UDim2.new(1, -70, 1, 0)
+    EntityHighlightsText.Font = Enum.Font.GothamMedium
+    EntityHighlightsText.Text = "Entity Highlights"
+    EntityHighlightsText.TextColor3 = C.White
+    EntityHighlightsText.TextSize = 15
+    EntityHighlightsText.TextXAlignment = Enum.TextXAlignment.Left
 
-    ModuleCheckbox.Name = "EntityHighlightsCheckbox"
-    ModuleCheckbox.Parent = EntityHighlightsModule
-    ModuleCheckbox.BackgroundColor3 = C.Red
-    ModuleCheckbox.BorderSizePixel = 0
-    ModuleCheckbox.Position = UDim2.new(1, -38, 0.5, -13)
-    ModuleCheckbox.ZIndex = 6
-    ModuleCheckbox.Size = UDim2.new(0, 26, 0, 26)
-    ModuleCheckbox.AutoButtonColor = false
-    ModuleCheckbox.Font = Enum.Font.GothamMedium
-    ModuleCheckbox.Text = "✓"
-    ModuleCheckbox.TextColor3 = C.White
-    ModuleCheckbox.TextSize = 15
-    addDefaultCorner(ModuleCheckbox)
+    EntityHighlightsCheckbox.Name = "EntityHighlightsCheckbox"
+    EntityHighlightsCheckbox.Parent = EntityHighlightsModule
+    EntityHighlightsCheckbox.BackgroundColor3 = C.Red
+    EntityHighlightsCheckbox.BorderSizePixel = 0
+    EntityHighlightsCheckbox.Position = UDim2.new(1, -38, 0.5, -13)
+    EntityHighlightsCheckbox.ZIndex = 6
+    EntityHighlightsCheckbox.Size = UDim2.new(0, 26, 0, 26)
+    EntityHighlightsCheckbox.AutoButtonColor = false
+    EntityHighlightsCheckbox.Font = Enum.Font.GothamMedium
+    EntityHighlightsCheckbox.Text = "✓"
+    EntityHighlightsCheckbox.TextColor3 = C.White
+    EntityHighlightsCheckbox.TextSize = 15
+    addDefaultCorner(EntityHighlightsCheckbox)
     addDefaultCorner(EntityHighlightsModule)
     addStroke(EntityHighlightsModule, C.UIStroke1, 1)
 
@@ -359,42 +359,42 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     EntityListModule.TextXAlignment = Enum.TextXAlignment.Left
     addDefaultCorner(EntityListModule)
 
-    Arrow.Name = "Arrow"
-    Arrow.Parent = EntityListModule
-    Arrow.AnchorPoint = Vector2.new(1, 0.5)
-    Arrow.BackgroundTransparency = 1
-    Arrow.Position = UDim2.new(1, -3, 0.75, 0)
-    Arrow.ZIndex = 6
-    Arrow.Size = UDim2.new(0, 25, 0, 30)
-    Arrow.Font = Enum.Font.GothamBold
-    Arrow.Text = "ꜜ"
-    Arrow.TextColor3 = C.White
-    Arrow.TextSize = 30
-    Arrow.TextXAlignment = Enum.TextXAlignment.Left
+    EntityArrow.Name = "Arrow"
+    EntityArrow.Parent = EntityListModule
+    EntityArrow.AnchorPoint = Vector2.new(1, 0.5)
+    EntityArrow.BackgroundTransparency = 1
+    EntityArrow.Position = UDim2.new(1, -3, 0.75, 0)
+    EntityArrow.ZIndex = 6
+    EntityArrow.Size = UDim2.new(0, 25, 0, 30)
+    EntityArrow.Font = Enum.Font.GothamBold
+    EntityArrow.Text = "ꜜ"
+    EntityArrow.TextColor3 = C.White
+    EntityArrow.TextSize = 30
+    EntityArrow.TextXAlignment = Enum.TextXAlignment.Left
 
-    Dropdown.Name = "Dropdown"
-    local DropdownClip = Instance.new("Frame")
-    DropdownClip.Name = "DropdownClip"
-    DropdownClip.Parent = EntityListModule
-    DropdownClip.BackgroundColor3 = C.Surface
-    DropdownClip.BackgroundTransparency = 0
-    DropdownClip.BorderSizePixel = 0
-    DropdownClip.ClipsDescendants = true
-    DropdownClip.Position = UDim2.new(0, 0, 0, 45)
-    DropdownClip.Size = UDim2.new(0, 400, 0, 0)
-    DropdownClip.Visible = false
-    DropdownClip.ZIndex = 7
-    addBottomCorner(DropdownClip, 8)
-    Dropdown.Parent = DropdownClip
-    Dropdown.Active = true
-    Dropdown.BackgroundColor3 = C.Surface
-    Dropdown.BackgroundTransparency = 1
-    Dropdown.BorderColor3 = C.Black
-    Dropdown.BorderSizePixel = 0
-    Dropdown.Position = UDim2.new(0, 0, 0, 0)
-    Dropdown.Size = UDim2.new(0, 400, 0, 0)
-    Dropdown.ZIndex = 7
-    Dropdown.Visible = true
+    EntityDropdown.Name = "Dropdown"
+    local EntityDropdownClip = Instance.new("Frame")
+    EntityDropdownClip.Name = "DropdownClip"
+    EntityDropdownClip.Parent = EntityListModule
+    EntityDropdownClip.BackgroundColor3 = C.Surface
+    EntityDropdownClip.BackgroundTransparency = 0
+    EntityDropdownClip.BorderSizePixel = 0
+    EntityDropdownClip.ClipsDescendants = true
+    EntityDropdownClip.Position = UDim2.new(0, 0, 0, 45)
+    EntityDropdownClip.Size = UDim2.new(0, 400, 0, 0)
+    EntityDropdownClip.Visible = false
+    EntityDropdownClip.ZIndex = 7
+    addBottomCorner(EntityDropdownClip, 8)
+    EntityDropdown.Parent = EntityDropdownClip
+    EntityDropdown.Active = true
+    EntityDropdown.BackgroundColor3 = C.Surface
+    EntityDropdown.BackgroundTransparency = 1
+    EntityDropdown.BorderColor3 = C.Black
+    EntityDropdown.BorderSizePixel = 0
+    EntityDropdown.Position = UDim2.new(0, 0, 0, 0)
+    EntityDropdown.Size = UDim2.new(0, 400, 0, 0)
+    EntityDropdown.ZIndex = 7
+    EntityDropdown.Visible = true
 
     NameTagModule.Name = "NameTagModule"
     NameTagModule.Parent = DetectionPage
@@ -411,41 +411,41 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     NameTagModule.TextXAlignment = Enum.TextXAlignment.Left
     addDefaultCorner(NameTagModule)
 
-    Arrow_2.Name = "Arrow"
-    Arrow_2.Parent = NameTagModule
-    Arrow_2.AnchorPoint = Vector2.new(1, 0.5)
-    Arrow_2.BackgroundTransparency = 1
-    Arrow_2.Position = UDim2.new(1, -3, 0.75, 0)
-    Arrow_2.ZIndex = 6
-    Arrow_2.Size = UDim2.new(0, 25, 0, 30)
-    Arrow_2.Font = Enum.Font.GothamBold
-    Arrow_2.Text = "ꜜ"
-    Arrow_2.TextColor3 = C.White
-    Arrow_2.TextSize = 30
-    Arrow_2.TextXAlignment = Enum.TextXAlignment.Left
+    NameTagArrow.Name = "Arrow"
+    NameTagArrow.Parent = NameTagModule
+    NameTagArrow.AnchorPoint = Vector2.new(1, 0.5)
+    NameTagArrow.BackgroundTransparency = 1
+    NameTagArrow.Position = UDim2.new(1, -3, 0.75, 0)
+    NameTagArrow.ZIndex = 6
+    NameTagArrow.Size = UDim2.new(0, 25, 0, 30)
+    NameTagArrow.Font = Enum.Font.GothamBold
+    NameTagArrow.Text = "ꜜ"
+    NameTagArrow.TextColor3 = C.White
+    NameTagArrow.TextSize = 30
+    NameTagArrow.TextXAlignment = Enum.TextXAlignment.Left
 
-    Dropdown_2.Name = "Dropdown"
-    local DropdownClip_2 = Instance.new("Frame")
-    DropdownClip_2.Name = "DropdownClip"
-    DropdownClip_2.Parent = NameTagModule
-    DropdownClip_2.BackgroundColor3 = C.Surface
-    DropdownClip_2.BackgroundTransparency = 0
-    DropdownClip_2.BorderSizePixel = 0
-    DropdownClip_2.ClipsDescendants = true
-    DropdownClip_2.Position = UDim2.new(0, 0, 0, 45)
-    DropdownClip_2.Size = UDim2.new(0, 400, 0, 0)
-    DropdownClip_2.Visible = false
-    DropdownClip_2.ZIndex = 7
-    addBottomCorner(DropdownClip_2, 8)
-    Dropdown_2.Parent = DropdownClip_2
-    Dropdown_2.Active = true
-    Dropdown_2.BackgroundColor3 = C.Surface
-    Dropdown_2.BackgroundTransparency = 1
-    Dropdown_2.BorderColor3 = C.Black
-    Dropdown_2.BorderSizePixel = 0
-    Dropdown_2.Position = UDim2.new(0, 0, 0, 0)
-    Dropdown_2.Size = UDim2.new(0, 400, 0, 0)
-    Dropdown_2.Visible = true
+    NameTagDropdown.Name = "Dropdown"
+    local NameTagDropdownClip = Instance.new("Frame")
+    NameTagDropdownClip.Name = "DropdownClip"
+    NameTagDropdownClip.Parent = NameTagModule
+    NameTagDropdownClip.BackgroundColor3 = C.Surface
+    NameTagDropdownClip.BackgroundTransparency = 0
+    NameTagDropdownClip.BorderSizePixel = 0
+    NameTagDropdownClip.ClipsDescendants = true
+    NameTagDropdownClip.Position = UDim2.new(0, 0, 0, 45)
+    NameTagDropdownClip.Size = UDim2.new(0, 400, 0, 0)
+    NameTagDropdownClip.Visible = false
+    NameTagDropdownClip.ZIndex = 7
+    addBottomCorner(NameTagDropdownClip, 8)
+    NameTagDropdown.Parent = NameTagDropdownClip
+    NameTagDropdown.Active = true
+    NameTagDropdown.BackgroundColor3 = C.Surface
+    NameTagDropdown.BackgroundTransparency = 1
+    NameTagDropdown.BorderColor3 = C.Black
+    NameTagDropdown.BorderSizePixel = 0
+    NameTagDropdown.Position = UDim2.new(0, 0, 0, 0)
+    NameTagDropdown.Size = UDim2.new(0, 400, 0, 0)
+    NameTagDropdown.Visible = true
 
     ExtraControls.SectionItemDetection.Name = "SectionItem"
     ExtraControls.SectionItemDetection.Parent = DetectionPage
@@ -511,41 +511,41 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ItemDropdown.ZIndex = 7
     ExtraControls.ItemDropdown.Visible = true
 
-    ExtraControls.ItemOutlinesModule.Name = "ItemHighlightsModule"
-    ExtraControls.ItemOutlinesModule.Parent = DetectionPage
-    ExtraControls.ItemOutlinesModule.BackgroundColor3 = C.Panel
-    ExtraControls.ItemOutlinesModule.BorderSizePixel = 0
-    ExtraControls.ItemOutlinesModule.Position = UDim2.new(0, 1, 0, 268)
-    ExtraControls.ItemOutlinesModule.ZIndex = 5
-    ExtraControls.ItemOutlinesModule.Size = UDim2.new(0, 398, 0, 50)
+    ExtraControls.ItemHighlightsModule.Name = "ItemHighlightsModule"
+    ExtraControls.ItemHighlightsModule.Parent = DetectionPage
+    ExtraControls.ItemHighlightsModule.BackgroundColor3 = C.Panel
+    ExtraControls.ItemHighlightsModule.BorderSizePixel = 0
+    ExtraControls.ItemHighlightsModule.Position = UDim2.new(0, 1, 0, 268)
+    ExtraControls.ItemHighlightsModule.ZIndex = 5
+    ExtraControls.ItemHighlightsModule.Size = UDim2.new(0, 398, 0, 50)
 
-    ExtraControls.ItemOutlinesText.Name = "ItemHighlightsText"
-    ExtraControls.ItemOutlinesText.Parent = ExtraControls.ItemOutlinesModule
-    ExtraControls.ItemOutlinesText.BackgroundTransparency = 1
-    ExtraControls.ItemOutlinesText.Position = UDim2.new(0, 12, 0, 0)
-    ExtraControls.ItemOutlinesText.ZIndex = 6
-    ExtraControls.ItemOutlinesText.Size = UDim2.new(1, -70, 1, 0)
-    ExtraControls.ItemOutlinesText.Font = Enum.Font.GothamMedium
-    ExtraControls.ItemOutlinesText.Text = "Item Highlights"
-    ExtraControls.ItemOutlinesText.TextColor3 = C.White
-    ExtraControls.ItemOutlinesText.TextSize = 15
-    ExtraControls.ItemOutlinesText.TextXAlignment = Enum.TextXAlignment.Left
+    ExtraControls.ItemHighlightsText.Name = "ItemHighlightsText"
+    ExtraControls.ItemHighlightsText.Parent = ExtraControls.ItemHighlightsModule
+    ExtraControls.ItemHighlightsText.BackgroundTransparency = 1
+    ExtraControls.ItemHighlightsText.Position = UDim2.new(0, 12, 0, 0)
+    ExtraControls.ItemHighlightsText.ZIndex = 6
+    ExtraControls.ItemHighlightsText.Size = UDim2.new(1, -70, 1, 0)
+    ExtraControls.ItemHighlightsText.Font = Enum.Font.GothamMedium
+    ExtraControls.ItemHighlightsText.Text = "Item Highlights"
+    ExtraControls.ItemHighlightsText.TextColor3 = C.White
+    ExtraControls.ItemHighlightsText.TextSize = 15
+    ExtraControls.ItemHighlightsText.TextXAlignment = Enum.TextXAlignment.Left
 
-    ExtraControls.ItemOutlinesCheckbox.Name = "ItemHighlightsCheckbox"
-    ExtraControls.ItemOutlinesCheckbox.Parent = ExtraControls.ItemOutlinesModule
-    ExtraControls.ItemOutlinesCheckbox.BackgroundColor3 = C.Red
-    ExtraControls.ItemOutlinesCheckbox.BorderSizePixel = 0
-    ExtraControls.ItemOutlinesCheckbox.Position = UDim2.new(1, -38, 0.5, -13)
-    ExtraControls.ItemOutlinesCheckbox.ZIndex = 6
-    ExtraControls.ItemOutlinesCheckbox.Size = UDim2.new(0, 26, 0, 26)
-    ExtraControls.ItemOutlinesCheckbox.AutoButtonColor = false
-    ExtraControls.ItemOutlinesCheckbox.Font = Enum.Font.GothamMedium
-    ExtraControls.ItemOutlinesCheckbox.Text = "✓"
-    ExtraControls.ItemOutlinesCheckbox.TextColor3 = C.White
-    ExtraControls.ItemOutlinesCheckbox.TextSize = 15
-    addDefaultCorner(ExtraControls.ItemOutlinesCheckbox)
-    addDefaultCorner(ExtraControls.ItemOutlinesModule)
-    addStroke(ExtraControls.ItemOutlinesModule, C.UIStroke1, 1)
+    ExtraControls.ItemHighlightsCheckbox.Name = "ItemHighlightsCheckbox"
+    ExtraControls.ItemHighlightsCheckbox.Parent = ExtraControls.ItemHighlightsModule
+    ExtraControls.ItemHighlightsCheckbox.BackgroundColor3 = C.Red
+    ExtraControls.ItemHighlightsCheckbox.BorderSizePixel = 0
+    ExtraControls.ItemHighlightsCheckbox.Position = UDim2.new(1, -38, 0.5, -13)
+    ExtraControls.ItemHighlightsCheckbox.ZIndex = 6
+    ExtraControls.ItemHighlightsCheckbox.Size = UDim2.new(0, 26, 0, 26)
+    ExtraControls.ItemHighlightsCheckbox.AutoButtonColor = false
+    ExtraControls.ItemHighlightsCheckbox.Font = Enum.Font.GothamMedium
+    ExtraControls.ItemHighlightsCheckbox.Text = "✓"
+    ExtraControls.ItemHighlightsCheckbox.TextColor3 = C.White
+    ExtraControls.ItemHighlightsCheckbox.TextSize = 15
+    addDefaultCorner(ExtraControls.ItemHighlightsCheckbox)
+    addDefaultCorner(ExtraControls.ItemHighlightsModule)
+    addStroke(ExtraControls.ItemHighlightsModule, C.UIStroke1, 1)
 
     ExtraControls.SectionObjectives.Name = "SectionObjectives"
     ExtraControls.SectionObjectives.Parent = DetectionPage
@@ -610,41 +610,41 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     ExtraControls.ObjectiveDropdown.ZIndex = 7
     ExtraControls.ObjectiveDropdown.Visible = true
 
-    ExtraControls.ObjectiveOutlinesModule.Name = "ObjectiveHighlightsModule"
-    ExtraControls.ObjectiveOutlinesModule.Parent = DetectionPage
-    ExtraControls.ObjectiveOutlinesModule.BackgroundColor3 = C.Panel
-    ExtraControls.ObjectiveOutlinesModule.BorderSizePixel = 0
-    ExtraControls.ObjectiveOutlinesModule.Position = UDim2.new(0, 1, 0, 406)
-    ExtraControls.ObjectiveOutlinesModule.ZIndex = 5
-    ExtraControls.ObjectiveOutlinesModule.Size = UDim2.new(0, 398, 0, 50)
+    ExtraControls.ObjectiveHighlightsModule.Name = "ObjectiveHighlightsModule"
+    ExtraControls.ObjectiveHighlightsModule.Parent = DetectionPage
+    ExtraControls.ObjectiveHighlightsModule.BackgroundColor3 = C.Panel
+    ExtraControls.ObjectiveHighlightsModule.BorderSizePixel = 0
+    ExtraControls.ObjectiveHighlightsModule.Position = UDim2.new(0, 1, 0, 406)
+    ExtraControls.ObjectiveHighlightsModule.ZIndex = 5
+    ExtraControls.ObjectiveHighlightsModule.Size = UDim2.new(0, 398, 0, 50)
 
-    ExtraControls.ObjectiveOutlinesText.Name = "ObjectiveHighlightsText"
-    ExtraControls.ObjectiveOutlinesText.Parent = ExtraControls.ObjectiveOutlinesModule
-    ExtraControls.ObjectiveOutlinesText.BackgroundTransparency = 1
-    ExtraControls.ObjectiveOutlinesText.Position = UDim2.new(0, 12, 0, 0)
-    ExtraControls.ObjectiveOutlinesText.ZIndex = 6
-    ExtraControls.ObjectiveOutlinesText.Size = UDim2.new(1, -70, 1, 0)
-    ExtraControls.ObjectiveOutlinesText.Font = Enum.Font.GothamMedium
-    ExtraControls.ObjectiveOutlinesText.Text = "Objective Highlights"
-    ExtraControls.ObjectiveOutlinesText.TextColor3 = C.White
-    ExtraControls.ObjectiveOutlinesText.TextSize = 15
-    ExtraControls.ObjectiveOutlinesText.TextXAlignment = Enum.TextXAlignment.Left
+    ExtraControls.ObjectiveHighlightsText.Name = "ObjectiveHighlightsText"
+    ExtraControls.ObjectiveHighlightsText.Parent = ExtraControls.ObjectiveHighlightsModule
+    ExtraControls.ObjectiveHighlightsText.BackgroundTransparency = 1
+    ExtraControls.ObjectiveHighlightsText.Position = UDim2.new(0, 12, 0, 0)
+    ExtraControls.ObjectiveHighlightsText.ZIndex = 6
+    ExtraControls.ObjectiveHighlightsText.Size = UDim2.new(1, -70, 1, 0)
+    ExtraControls.ObjectiveHighlightsText.Font = Enum.Font.GothamMedium
+    ExtraControls.ObjectiveHighlightsText.Text = "Objective Highlights"
+    ExtraControls.ObjectiveHighlightsText.TextColor3 = C.White
+    ExtraControls.ObjectiveHighlightsText.TextSize = 15
+    ExtraControls.ObjectiveHighlightsText.TextXAlignment = Enum.TextXAlignment.Left
 
-    ExtraControls.ObjectiveOutlinesCheckbox.Name = "ObjectiveHighlightsCheckbox"
-    ExtraControls.ObjectiveOutlinesCheckbox.Parent = ExtraControls.ObjectiveOutlinesModule
-    ExtraControls.ObjectiveOutlinesCheckbox.BackgroundColor3 = C.Red
-    ExtraControls.ObjectiveOutlinesCheckbox.BorderSizePixel = 0
-    ExtraControls.ObjectiveOutlinesCheckbox.Position = UDim2.new(1, -38, 0.5, -13)
-    ExtraControls.ObjectiveOutlinesCheckbox.ZIndex = 6
-    ExtraControls.ObjectiveOutlinesCheckbox.Size = UDim2.new(0, 26, 0, 26)
-    ExtraControls.ObjectiveOutlinesCheckbox.AutoButtonColor = false
-    ExtraControls.ObjectiveOutlinesCheckbox.Font = Enum.Font.GothamMedium
-    ExtraControls.ObjectiveOutlinesCheckbox.Text = "✓"
-    ExtraControls.ObjectiveOutlinesCheckbox.TextColor3 = C.White
-    ExtraControls.ObjectiveOutlinesCheckbox.TextSize = 15
-    addDefaultCorner(ExtraControls.ObjectiveOutlinesCheckbox)
-    addDefaultCorner(ExtraControls.ObjectiveOutlinesModule)
-    addStroke(ExtraControls.ObjectiveOutlinesModule, C.UIStroke1, 1)
+    ExtraControls.ObjectiveHighlightsCheckbox.Name = "ObjectiveHighlightsCheckbox"
+    ExtraControls.ObjectiveHighlightsCheckbox.Parent = ExtraControls.ObjectiveHighlightsModule
+    ExtraControls.ObjectiveHighlightsCheckbox.BackgroundColor3 = C.Red
+    ExtraControls.ObjectiveHighlightsCheckbox.BorderSizePixel = 0
+    ExtraControls.ObjectiveHighlightsCheckbox.Position = UDim2.new(1, -38, 0.5, -13)
+    ExtraControls.ObjectiveHighlightsCheckbox.ZIndex = 6
+    ExtraControls.ObjectiveHighlightsCheckbox.Size = UDim2.new(0, 26, 0, 26)
+    ExtraControls.ObjectiveHighlightsCheckbox.AutoButtonColor = false
+    ExtraControls.ObjectiveHighlightsCheckbox.Font = Enum.Font.GothamMedium
+    ExtraControls.ObjectiveHighlightsCheckbox.Text = "✓"
+    ExtraControls.ObjectiveHighlightsCheckbox.TextColor3 = C.White
+    ExtraControls.ObjectiveHighlightsCheckbox.TextSize = 15
+    addDefaultCorner(ExtraControls.ObjectiveHighlightsCheckbox)
+    addDefaultCorner(ExtraControls.ObjectiveHighlightsModule)
+    addStroke(ExtraControls.ObjectiveHighlightsModule, C.UIStroke1, 1)
 
     AutomationPage.Name = "AutomationPage"
     AutomationPage.Parent = SelectedTab
@@ -922,17 +922,17 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
         SelectedTab = SelectedTab,
         DetectionPage = DetectionPage,
         EntityHighlightsModule = EntityHighlightsModule,
-        ModuleText = ModuleText,
-        ModuleCheckbox = ModuleCheckbox,
+        EntityHighlightsText = EntityHighlightsText,
+        EntityHighlightsCheckbox = EntityHighlightsCheckbox,
         SectionEntityDetection = SectionEntityDetection,
         EntityListModule = EntityListModule,
-        Arrow = Arrow,
-        Dropdown = Dropdown,
-        DropdownClip = DropdownClip,
+        EntityArrow = EntityArrow,
+        EntityDropdown = EntityDropdown,
+        EntityDropdownClip = EntityDropdownClip,
         NameTagModule = NameTagModule,
-        Arrow_2 = Arrow_2,
-        Dropdown_2 = Dropdown_2,
-        DropdownClip_2 = DropdownClip_2,
+        NameTagArrow = NameTagArrow,
+        NameTagDropdown = NameTagDropdown,
+        NameTagDropdownClip = NameTagDropdownClip,
         AutomationPage = AutomationPage,
         SectionAutomation = SectionAutomation,
         Tabs = Tabs,
@@ -963,22 +963,22 @@ local function buildGUI(entityDefinitions, enabledEntities, initialNameTagMode, 
     })
 end
 
-local mainEntities, mainEnabledEntities, mainNameTagMode, mainFullbrightEnabled,
-    mainItemDefinitions, mainEnabledItems, mainItemOutlinesEnabled, mainAntiAFKEnabled,
-    mainObjectiveDefinitions, mainEnabledObjectives, mainObjectiveOutlinesEnabled = ...
-if mainEntities ~= nil then
+local mainEntityDefinitions, mainEnabledEntities, mainNameTagMode, mainFullbrightEnabled,
+    mainItemDefinitions, mainEnabledItems, mainItemHighlightsEnabled, mainAntiAFKEnabled,
+    mainObjectiveDefinitions, mainEnabledObjectives, mainObjectiveHighlightsEnabled = ...
+if mainEntityDefinitions ~= nil then
     return buildGUI(
-        mainEntities,
+        mainEntityDefinitions,
         mainEnabledEntities,
         mainNameTagMode,
         mainFullbrightEnabled,
         mainItemDefinitions,
         mainEnabledItems,
-        mainItemOutlinesEnabled,
+        mainItemHighlightsEnabled,
         mainAntiAFKEnabled,
         mainObjectiveDefinitions,
         mainEnabledObjectives,
-        mainObjectiveOutlinesEnabled
+        mainObjectiveHighlightsEnabled
     )
 end
 return buildGUI()
