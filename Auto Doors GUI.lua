@@ -55,6 +55,9 @@ local function buildGUI(config)
     enabledObjectives = type(enabledObjectives) == "table" and enabledObjectives or {}
 
     local AutoDoors = Instance.new("ScreenGui")
+    if type(config.ClaimScreenGui) == "function" then
+        config.ClaimScreenGui(AutoDoors)
+    end
     local MainWindow = Instance.new("Frame")
     local Header = Instance.new("Frame")
     local TitleLine = Instance.new("Frame")
@@ -151,6 +154,10 @@ local function buildGUI(config)
     local LocalPlayer = game:GetService("Players").LocalPlayer
     local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
     local guiParent = RunService:IsStudio() and PlayerGui or CoreGui
+    if type(config.IsRuntimeActive) == "function" and not config.IsRuntimeActive() then
+        AutoDoors:Destroy()
+        error("Runtime stopped during GUI setup")
+    end
 
     for _, root in ipairs({CoreGui, PlayerGui}) do
         local previousGui = root:FindFirstChild("AutoDoors")
@@ -915,6 +922,11 @@ local function buildGUI(config)
         initializeGUIBehavior = logicChunk()
     end
 
+    if type(config.IsRuntimeActive) == "function" and not config.IsRuntimeActive() then
+        AutoDoors:Destroy()
+        error("Runtime stopped during GUI Logic download")
+    end
+
     assert(type(initializeGUIBehavior) == "function", "Auto Doors GUI Logic source must return an initializer function")
 
     return initializeGUIBehavior({
@@ -965,6 +977,7 @@ local function buildGUI(config)
         fontsReady = fontsReady,
         fontLoadSucceeded = fontLoadSucceeded,
         fontsReadyEvent = fontsReadyEvent,
+        ClaimCleanup = config.ClaimCleanup,
     })
 end
 
