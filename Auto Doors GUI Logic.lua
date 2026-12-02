@@ -77,6 +77,22 @@ return function(context)
         end
     end
 
+    local guiClosing = false
+    local function cleanupGUI()
+        guiClosing = true
+        if not fontsReady then
+            fontsReady = true
+            fontLoadSucceeded = false
+            fontsReadyEvent:Fire(false)
+        end
+        disconnectAll()
+    end
+
+    if type(context.ClaimCleanup) == "function" then
+        context.ClaimCleanup(cleanupGUI)
+    end
+    connect(AutoDoors.Destroying, cleanupGUI)
+
     local function renderCheckbox(button, enabled, hovering)
         button.Text = enabled and "✓" or ""
         if enabled then
@@ -889,15 +905,13 @@ return function(context)
         fontsReadyEvent:Fire(fontLoadSucceeded)
     end
 
-    local guiClosing = false
     local function closeScriptNow()
         if guiClosing then
             return
         end
         guiClosing = true
         UnloadRequested:Fire()
-        signalFontsReady(false)
-        disconnectAll()
+        cleanupGUI()
         task.defer(function()
             if AutoDoors and AutoDoors.Parent then
                 AutoDoors:Destroy()
@@ -906,9 +920,6 @@ return function(context)
     end
 
     connect(CloseScript.MouseButton1Click, closeScriptNow)
-    connect(AutoDoors.Destroying, function()
-        signalFontsReady(false)
-    end)
 
     local guiReferences = {
         ScreenGui = AutoDoors,
@@ -929,6 +940,9 @@ return function(context)
         SetItemHighlightsEnabled = setItemHighlightsEnabled,
         SetObjectiveHighlightsEnabled = setObjectiveHighlightsEnabled,
         SetAntiAFKEnabled = setAntiAFKEnabled,
+        SetNameTagMode = function(mode)
+            setNameTagMode(mode, false)
+        end,
         CloseScriptNow = closeScriptNow,
         WaitForFonts = function()
             if not fontsReady then
@@ -1042,16 +1056,22 @@ return function(context)
         local textObjects, fontFamilies, requestedFaces = collectFontAssets()
         local attempt = 0
 
-        while AutoDoors.Parent do
+        while not guiClosing and AutoDoors.Parent do
             attempt = attempt + 1
             if textObjects and fontFamilies and requestedFaces
                 and preloadFontAssets(textObjects, fontFamilies, requestedFaces) then
+                if guiClosing or not AutoDoors.Parent then
+                    return
+                end
                 AutoDoors.Enabled = true
                 local rendered = pcall(function()
                     RunService.RenderStepped:Wait()
                     RunService.RenderStepped:Wait()
                 end)
-                if rendered and AutoDoors.Parent then
+                if guiClosing or not AutoDoors.Parent then
+                    return
+                end
+                if rendered then
                     signalFontsReady(true)
                     return
                 end
